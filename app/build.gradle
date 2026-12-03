@@ -1,0 +1,57 @@
+plugins {
+    id 'com.android.application'
+}
+
+// The version lives in one place: const VERSION = 'x.y.z' in src/main/assets/index.html
+def appHtml = file('src/main/assets/index.html').getText('UTF-8')
+def verMatch = (appHtml =~ /const VERSION = '(\d+)\.(\d+)\.(\d+)'/)
+if (!verMatch.find()) throw new GradleException("const VERSION = 'x.y.z' not found in index.html")
+def vMajor = verMatch.group(1) as int
+def vMinor = verMatch.group(2) as int
+def vPatch = verMatch.group(3) as int
+
+android {
+    namespace 'ph.markdave.puhunan'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId "ph.markdave.puhunan"
+        minSdk 26
+        targetSdk 34
+        versionCode vMajor * 10000 + vMinor * 100 + vPatch
+        versionName "${vMajor}.${vMinor}.${vPatch}".toString()
+    }
+
+    signingConfigs {
+        release {
+            def ks = System.getenv("KEYSTORE_FILE")
+            if (ks) {
+                storeFile file(ks)
+                storePassword System.getenv("KEYSTORE_PASSWORD")
+                keyAlias System.getenv("KEY_ALIAS")
+                keyPassword System.getenv("KEYSTORE_PASSWORD")
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            signingConfig signingConfigs.release
+        }
+    }
+
+    lint {
+        checkReleaseBuilds false
+        abortOnError false
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+dependencies {
+    implementation 'androidx.webkit:webkit:1.11.0'
+}

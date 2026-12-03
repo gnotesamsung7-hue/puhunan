@@ -1,0 +1,893 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0d231c">
+<title>Puhunan</title>
+<style>
+:root{
+  --bg:#0d231c;--card:#143229;--card2:#1a3d33;--line:#28503f;
+  --ink:#f3efe3;--mute:#9fb3a7;--gold:#e6b450;--goldInk:#1d1505;
+  --red:#f09484;--amber:#f0c36a;--ok:#8fd4a4;
+  --serif:Georgia,"Times New Roman",serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{min-height:100%;background:var(--bg);color:var(--ink);
+  font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-tap-highlight-color:transparent}
+button,input,select,textarea{font:inherit;color:inherit}
+a{color:var(--gold)}
+.screen{display:none;max-width:720px;margin:0 auto;
+  padding:calc(env(safe-area-inset-top) + 14px) 18px calc(env(safe-area-inset-bottom) + 110px)}
+.screen.active{display:block}
+.top{display:flex;align-items:center;gap:10px;margin-bottom:16px}
+.top h2{font:600 20px/1.2 var(--serif);flex:1}
+.iconbtn{width:42px;height:42px;border-radius:12px;border:1px solid var(--line);background:var(--card);
+  display:grid;place-items:center;font-size:20px;cursor:pointer}
+.btn{display:block;width:100%;padding:15px 18px;border-radius:14px;border:1px solid var(--line);
+  background:var(--card);text-align:left;cursor:pointer}
+.btn b{display:block;font-size:17px}
+.btn span{display:block;color:var(--mute);font-size:14px}
+.btn.primary{background:var(--gold);color:var(--goldInk);border-color:var(--gold)}
+.btn.primary span{color:#4a3a12}
+.btn+.btn{margin-top:10px}
+.pill{padding:12px 16px;border-radius:12px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-weight:600}
+.pill.gold{background:var(--gold);color:var(--goldInk);border-color:var(--gold)}
+.pill.red{color:var(--red)}
+.pill:disabled{opacity:.45}
+.opt{display:flex;gap:12px;align-items:flex-start;padding:10px 0;cursor:pointer}
+.opt input{width:20px;height:20px;margin-top:3px;accent-color:var(--gold);flex:none}
+.keyBtns{display:flex;gap:8px}
+.keyBtns .pill{flex:1;white-space:nowrap;padding:12px 8px}
+.bar{position:fixed;left:0;right:0;bottom:0;background:linear-gradient(transparent,var(--bg) 30%);
+  padding:22px 18px calc(env(safe-area-inset-bottom) + 14px)}
+.bar .in{max-width:720px;margin:0 auto;display:flex;gap:10px;flex-wrap:wrap}
+.bar .in .pill{flex:1;min-width:120px}
+.muted{color:var(--mute)}
+.small{font-size:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:12px}
+.note{border-left:3px solid var(--amber);background:#2a2a17;padding:10px 12px;border-radius:8px;font-size:14px;margin:12px 0}
+.note.err{border-color:var(--red);background:#3a1f1b}
+.note.ok{border-color:var(--ok);background:#173a27}
+
+/* home */
+.brand{text-align:center;padding:34px 0 26px}
+.brand svg{width:86px;height:86px}
+.brand h1{font:700 40px/1.1 var(--serif);letter-spacing:.5px;margin-top:10px}
+.brand p{color:var(--mute);margin-top:6px}
+.ver{display:inline-block;margin-top:10px;font-size:13px;color:var(--gold);border:1px solid var(--line);
+  border-radius:99px;padding:2px 10px}
+
+/* wizard */
+.prog{display:flex;gap:6px;margin:-4px 0 18px}
+.prog i{flex:1;height:5px;border-radius:9px;background:var(--line)}
+.prog i.on{background:var(--gold)}
+.step{display:none}.step.active{display:block}
+.step h3{font:600 24px/1.2 var(--serif);margin-bottom:4px}
+.step>p{color:var(--mute);margin-bottom:16px;font-size:15px}
+label.f{display:block;margin-bottom:14px}
+label.f>span{display:block;font-weight:600;margin-bottom:6px;font-size:15px}
+label.f>small{display:block;color:var(--mute);font-size:13px;margin-top:4px}
+input[type=text],input[type=number],input[type=password],select,textarea{
+  width:100%;padding:12px 13px;border-radius:12px;border:1px solid var(--line);background:var(--card);outline:none}
+input:focus,select:focus,textarea:focus{border-color:var(--gold)}
+textarea{min-height:84px;resize:vertical}
+.money{display:flex;align-items:center;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+.money:focus-within{border-color:var(--gold)}
+.money b{padding:0 4px 0 13px;color:var(--gold)}
+.money input{border:0;background:transparent}
+.seg{display:flex;gap:8px}
+.seg label{flex:1}
+.seg input{display:none}
+.seg span{display:block;text-align:center;padding:11px;border-radius:12px;border:1px solid var(--line);background:var(--card);cursor:pointer}
+.seg input:checked+span{background:var(--gold);color:var(--goldInk);border-color:var(--gold);font-weight:700}
+.checks{display:flex;flex-wrap:wrap;gap:8px}
+.checks label{cursor:pointer}
+.checks input{display:none}
+.checks span{display:inline-block;padding:8px 13px;border-radius:99px;border:1px solid var(--line);background:var(--card);font-size:14px}
+.checks input:checked+span{background:var(--gold);color:var(--goldInk);border-color:var(--gold)}
+input[type=range]{width:100%;accent-color:var(--gold)}
+.risk{font-weight:700;color:var(--gold)}
+.rev dt{color:var(--mute);font-size:13px;margin-top:10px}
+.rev dd{white-space:pre-wrap}
+.rev dd.miss{color:var(--amber);font-style:italic}
+.rev h4{font:600 17px var(--serif);margin-top:6px;display:flex;justify-content:space-between;align-items:center}
+.rev h4 button{font-size:13px;border:0;background:none;color:var(--gold);cursor:pointer}
+
+/* blueprint */
+.meta{color:var(--mute);font-size:13px;margin:-8px 0 12px}
+.chip{display:inline-block;font-size:12px;font-weight:700;padding:3px 10px;border-radius:99px;background:var(--card2);color:var(--mute)}
+.chip.writing{color:var(--gold)}.chip.done{color:var(--ok)}.chip.error{color:var(--red)}
+.doc{line-height:1.6}
+.doc h1,.doc h2,.doc h3,.doc h4{font-family:var(--serif);line-height:1.25;margin:22px 0 8px}
+.doc h1{font-size:25px}.doc h2{font-size:21px;color:var(--gold);border-top:1px solid var(--line);padding-top:16px}
+.doc h3{font-size:18px}.doc h4{font-size:16px}
+.doc p{margin:8px 0}
+.doc ul,.doc ol{margin:8px 0 8px 22px}
+.doc li{margin:3px 0}
+.doc code{background:var(--card2);padding:1px 5px;border-radius:5px;font-size:.9em}
+.doc pre{background:var(--card);border:1px solid var(--line);padding:12px;border-radius:10px;overflow:auto;font-size:13px;margin:10px 0}
+.doc pre code{background:none;padding:0}
+.doc blockquote{border-left:3px solid var(--gold);padding-left:12px;color:var(--mute);margin:10px 0}
+.doc hr{border:0;border-top:1px solid var(--line);margin:18px 0}
+.doc strong{color:#fff}
+.tbl{overflow-x:auto;margin:10px 0;border:1px solid var(--line);border-radius:10px}
+.tbl table{border-collapse:collapse;font-size:13px;min-width:100%}
+.tbl th,.tbl td{padding:7px 9px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.tbl th{background:var(--card2);white-space:nowrap}
+.tbl tr:last-child td{border-bottom:0}
+.wait{display:flex;gap:12px;align-items:center;padding:20px 0;color:var(--mute)}
+.spin{width:22px;height:22px;border-radius:50%;border:3px solid var(--line);border-top-color:var(--gold);animation:sp 1s linear infinite;flex:none}
+@keyframes sp{to{transform:rotate(360deg)}}
+
+/* plans */
+.plan{cursor:pointer}
+.plan b{display:block;font-family:var(--serif);font-size:17px}
+.plan .row{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:6px}
+.plan .del{border:0;background:none;color:var(--mute);font-size:14px;cursor:pointer;padding:4px}
+
+/* share */
+.qr{background:#fff;padding:14px;border-radius:18px;width:min(72vw,270px);margin:10px auto}
+.qr svg{display:block;width:100%;height:auto}
+.link{word-break:break-all;font-size:13px;color:var(--mute);text-align:center}
+
+/* modal + toast */
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;align-items:center;justify-content:center;padding:24px;z-index:9}
+.modal.on{display:flex}
+.modal .box{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px;max-width:380px;width:100%}
+.modal .box p{margin-bottom:16px}
+.modal .box div{display:flex;gap:10px}
+.modal .box .pill{flex:1}
+#toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 96px);transform:translateX(-50%) translateY(20px);
+  background:#f3efe3;color:#14201a;padding:10px 16px;border-radius:12px;font-size:14px;opacity:0;transition:.25s;pointer-events:none;z-index:10;max-width:86vw;text-align:center}
+#toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+</style>
+</head>
+<body>
+
+<!-- HOME -->
+<section class="screen active" id="home">
+  <div class="brand">
+    <svg viewBox="0 0 100 100" aria-hidden="true">
+      <circle cx="50" cy="50" r="46" fill="#e6b450"/>
+      <circle cx="50" cy="50" r="38" fill="none" stroke="#c99a37" stroke-width="3"/>
+      <rect x="29" y="56" width="10" height="16" rx="2" fill="#0d231c"/>
+      <rect x="45" y="46" width="10" height="26" rx="2" fill="#0d231c"/>
+      <rect x="61" y="34" width="10" height="38" rx="2" fill="#0d231c"/>
+      <path d="M27 48 L45 34 L55 40 L72 25" stroke="#0d231c" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M64 24 L73 24 L73 33" stroke="#0d231c" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+    <h1>Puhunan</h1>
+    <p>Your passive-income system, engineered.</p>
+    <span class="ver" id="verTag"></span>
+  </div>
+  <div id="homeNote"></div>
+  <button class="btn primary" id="bNew"><b>New blueprint</b><span>Answer 5 questions, get your full system plan.</span></button>
+  <button class="btn" id="bPlans"><b>My plans</b><span id="plansCount">Your saved blueprints.</span></button>
+  <button class="btn" id="bSettings"><b>Settings</b><span>API key and Claude model.</span></button>
+  <button class="btn" id="bShare"><b>Share Puhunan</b><span>Show a QR code so others can download the app.</span></button>
+</section>
+
+<!-- WIZARD -->
+<section class="screen" id="wizard">
+  <div class="top">
+    <button class="iconbtn" data-back aria-label="Back">&#8592;</button>
+    <h2 id="wizTitle">Capital</h2>
+    <span class="muted small" id="wizCount"></span>
+  </div>
+  <div class="prog" id="prog"></div>
+
+  <div class="step" data-step="1">
+    <h3>1 · Capital</h3>
+    <p>Money you can put to work without touching your emergency fund.</p>
+    <label class="f"><span>Currency</span>
+      <div class="seg">
+        <label><input type="radio" name="cur" data-k="cur" value="PHP"><span>₱ Peso</span></label>
+        <label><input type="radio" name="cur" data-k="cur" value="USD"><span>$ US Dollar</span></label>
+      </div>
+    </label>
+    <label class="f"><span>Upfront cash you can deploy</span>
+      <div class="money"><b class="sym">₱</b><input type="number" inputmode="numeric" min="0" data-k="cap_upfront" placeholder="e.g. 100000"></div>
+    </label>
+    <label class="f"><span>Fixed amount you can add every month from salary</span>
+      <div class="money"><b class="sym">₱</b><input type="number" inputmode="numeric" min="0" data-k="cap_monthly" placeholder="e.g. 10000"></div>
+    </label>
+    <label class="f"><span>Already invested anywhere?</span>
+      <textarea data-k="cap_existing" placeholder="e.g. ₱40k in MP2, a little in index funds, or none yet"></textarea>
+    </label>
+  </div>
+
+  <div class="step" data-step="2">
+    <h3>2 · Time</h3>
+    <p>Be honest. A plan that fits your real week beats an ambitious one you drop by week 3.</p>
+    <label class="f"><span>Hours per week during the 90-day build</span>
+      <input type="number" inputmode="numeric" min="0" data-k="t_build" placeholder="e.g. 10">
+      <small>Count weekday evenings and weekends together.</small>
+    </label>
+    <label class="f"><span>Most hours per week for upkeep after Day 90</span>
+      <input type="number" inputmode="numeric" min="0" data-k="t_maint" placeholder="e.g. 4">
+    </label>
+    <label class="f"><span>Split and blackout times</span>
+      <textarea data-k="t_notes" placeholder="e.g. 2 hrs on 3 weeknights + 4 hrs Saturday. Sundays are family day. Month-end is busy at work."></textarea>
+    </label>
+  </div>
+
+  <div class="step" data-step="3">
+    <h3>3 · Skills &amp; assets</h3>
+    <p>What you can build from, and what you're not allowed to use.</p>
+    <label class="f"><span>Core skills and expertise</span>
+      <textarea data-k="s_skills" placeholder="e.g. mechanical design in SolidWorks, building Android/web apps, FPV drone flying and editing"></textarea>
+    </label>
+    <label class="f"><span>Existing assets and audience</span>
+      <textarea data-k="s_assets" placeholder="e.g. 40 apps on GitHub, a small YouTube channel (300 subs), a drone, no email list yet"></textarea>
+    </label>
+    <label class="f"><span>Limits from your day job</span>
+      <textarea data-k="s_limits" placeholder="e.g. contract has an IP clause: anything made for work belongs to the company. Moonlighting allowed if not a competitor."></textarea>
+      <small>Moonlighting rules, IP clauses, things you must not use. Work tools usually belong to your employer.</small>
+    </label>
+  </div>
+
+  <div class="step" data-step="4">
+    <h3>4 · Risk &amp; taxes</h3>
+    <p>How much volatility you can stomach, and where you'll earn and pay taxes.</p>
+    <label class="f"><span>Risk tolerance: <span class="risk" id="riskLbl"></span></span>
+      <input type="range" min="1" max="5" step="1" data-k="r_level">
+      <small>1 = keep capital safe, steady yield · 5 = accept losing part of it for a shot at big upside</small>
+    </label>
+    <label class="f"><span>Country (tax and market)</span>
+      <input type="text" data-k="r_country" placeholder="Philippines">
+    </label>
+    <label class="f"><span>Tax registration for side income</span>
+      <select data-k="r_tax">
+        <option value="">Choose…</option>
+        <option>Not registered yet</option>
+        <option>Registered as self-employed / mixed-income earner</option>
+        <option>Have a registered business or corporation</option>
+        <option>Not sure</option>
+      </select>
+    </label>
+    <label class="f"><span>Ways you can receive payments today</span>
+      <div class="checks">
+        <label><input type="checkbox" data-k="r_pay" value="GCash / Maya"><span>GCash / Maya</span></label>
+        <label><input type="checkbox" data-k="r_pay" value="Local bank transfer"><span>Local bank</span></label>
+        <label><input type="checkbox" data-k="r_pay" value="PayPal"><span>PayPal</span></label>
+        <label><input type="checkbox" data-k="r_pay" value="Wise"><span>Wise</span></label>
+        <label><input type="checkbox" data-k="r_pay" value="Payoneer"><span>Payoneer</span></label>
+        <label><input type="checkbox" data-k="r_pay" value="Stripe (via a foreign entity)"><span>Stripe</span></label>
+      </div>
+    </label>
+  </div>
+
+  <div class="step" data-step="5">
+    <h3>5 · Targets</h3>
+    <p>Net income per month from this system, after costs.</p>
+    <label class="f"><span>By Month 12</span>
+      <div class="money"><b class="sym">₱</b><input type="number" inputmode="numeric" min="0" data-k="g_12" placeholder="e.g. 20000"></div>
+    </label>
+    <label class="f"><span>By Month 36</span>
+      <div class="money"><b class="sym">₱</b><input type="number" inputmode="numeric" min="0" data-k="g_36" placeholder="e.g. 80000"></div>
+    </label>
+    <label class="f"><span>What is the money for?</span>
+      <select data-k="g_goal">
+        <option value="">Choose…</option>
+        <option>Cover a specific expense (school, loan, car)</option>
+        <option>Build a financial cushion</option>
+        <option>Eventually replace my salary</option>
+        <option>Grow wealth for the long term</option>
+      </select>
+    </label>
+    <label class="f"><span>Anything else the advisor should know</span>
+      <textarea data-k="g_notes" placeholder="Optional"></textarea>
+    </label>
+  </div>
+
+  <div class="step" data-step="6">
+    <h3>Review</h3>
+    <p>Blank answers are fine. The advisor will say what it assumed.</p>
+    <div class="card rev" id="review"></div>
+    <p class="muted small" id="modelLine"></p>
+  </div>
+
+  <div class="bar"><div class="in">
+    <button class="pill" id="wBack">Back</button>
+    <button class="pill gold" id="wNext">Next</button>
+  </div></div>
+</section>
+
+<!-- BLUEPRINT -->
+<section class="screen" id="gen">
+  <div class="top">
+    <button class="iconbtn" data-back aria-label="Back">&#8592;</button>
+    <h2 id="genTitle">Blueprint</h2>
+    <span class="chip" id="genChip"></span>
+  </div>
+  <div class="meta" id="genMeta"></div>
+  <div id="genBody"></div>
+  <div class="bar"><div class="in" id="genBar"></div></div>
+</section>
+
+<!-- PLANS -->
+<section class="screen" id="plans">
+  <div class="top">
+    <button class="iconbtn" data-back aria-label="Back">&#8592;</button>
+    <h2>My plans</h2>
+  </div>
+  <div id="planList"></div>
+</section>
+
+<!-- SETTINGS -->
+<section class="screen" id="settings">
+  <div class="top">
+    <button class="iconbtn" data-back aria-label="Back">&#8592;</button>
+    <h2>Settings</h2>
+  </div>
+  <div class="card">
+    <label class="f"><span>Anthropic API key</span>
+      <div style="display:flex;gap:8px">
+        <input type="password" id="keyIn" placeholder="sk-ant-…" autocomplete="off" autocapitalize="off" spellcheck="false">
+        <button class="iconbtn" id="keyEye" aria-label="Show key">&#128065;</button>
+      </div>
+      <small>Saved only on this phone. It is never put in GitHub or sent anywhere except Anthropic.</small>
+    </label>
+    <div class="keyBtns">
+      <button class="pill gold" id="keySave">Save key</button>
+      <button class="pill" id="keyTest">Test key</button>
+      <button class="pill red" id="keyDel">Remove</button>
+    </div>
+    <div id="keyMsg"></div>
+  </div>
+  <div class="card">
+    <span style="font-weight:600;display:block;margin-bottom:8px">Claude model</span>
+    <div id="modelList"></div>
+  </div>
+  <div class="card small muted">
+    <b style="color:var(--ink)">How to get a key</b><br>
+    1. Sign in at <a href="https://console.anthropic.com/">console.anthropic.com</a> (this is separate from your Claude chat subscription).<br>
+    2. Add a small amount of credit under Billing. Each blueprint is paid per use.<br>
+    3. Open API keys, tap Create key, copy it and paste it above.
+  </div>
+</section>
+
+<!-- SHARE -->
+<section class="screen" id="share">
+  <div class="top">
+    <button class="iconbtn" data-back aria-label="Back">&#8592;</button>
+    <h2>Share Puhunan</h2>
+  </div>
+  <p class="muted" style="text-align:center">Scan to download the Android app.</p>
+  <div class="qr"><svg role="img" aria-label="QR code to download Puhunan" shape-rendering="crispEdges" viewBox="0 0 41 41" class="segno"><path fill="#fff" d="M0 0h41v41h-41z"/><path class="qrline" stroke="#0d231c" d="M2 2.5h7m3 0h1m1 0h1m2 0h2m1 0h1m2 0h2m2 0h1m4 0h7m-37 1h1m5 0h1m1 0h1m1 0h3m5 0h1m1 0h2m3 0h1m2 0h1m1 0h1m5 0h1m-37 1h1m1 0h3m1 0h1m1 0h2m2 0h1m1 0h1m3 0h1m2 0h3m2 0h3m1 0h1m1 0h3m1 0h1m-37 1h1m1 0h3m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m2 0h1m2 0h2m1 0h1m1 0h1m2 0h1m1 0h1m1 0h3m1 0h1m-37 1h1m1 0h3m1 0h1m2 0h1m1 0h2m1 0h4m1 0h3m1 0h1m4 0h1m1 0h1m1 0h3m1 0h1m-37 1h1m5 0h1m5 0h3m1 0h2m2 0h1m4 0h1m4 0h1m5 0h1m-37 1h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7m-29 1h1m1 0h1m2 0h1m1 0h2m1 0h1m1 0h1m1 0h1m3 0h3m-29 1h1m5 0h1m1 0h2m1 0h2m1 0h6m2 0h1m1 0h3m2 0h2m2 0h3m-36 1h1m4 0h1m2 0h1m5 0h1m1 0h1m1 0h2m2 0h2m1 0h1m1 0h1m3 0h3m1 0h1m-36 1h5m1 0h2m1 0h1m3 0h4m4 0h1m2 0h4m1 0h4m1 0h3m-37 1h1m2 0h3m4 0h5m4 0h2m1 0h1m3 0h1m1 0h2m3 0h1m2 0h1m-37 1h4m2 0h1m1 0h1m1 0h3m1 0h3m3 0h1m3 0h1m2 0h2m1 0h2m4 0h1m-36 1h2m2 0h1m2 0h6m1 0h5m3 0h1m3 0h1m3 0h1m1 0h1m-33 1h2m3 0h4m1 0h1m3 0h3m2 0h3m1 0h1m1 0h2m1 0h5m2 0h1m-37 1h3m1 0h2m2 0h3m1 0h3m3 0h2m2 0h1m3 0h6m1 0h2m-33 1h2m1 0h2m3 0h1m1 0h1m2 0h1m1 0h1m6 0h2m1 0h6m1 0h2m-35 1h1m1 0h3m1 0h3m1 0h1m1 0h1m2 0h1m1 0h4m1 0h1m1 0h1m1 0h3m1 0h1m3 0h1m-36 1h1m2 0h4m2 0h2m1 0h2m2 0h2m1 0h1m1 0h1m1 0h3m1 0h1m1 0h1m2 0h2m2 0h1m-37 1h2m3 0h1m1 0h4m4 0h2m3 0h1m1 0h2m2 0h1m2 0h2m2 0h1m2 0h1m-35 1h1m1 0h1m1 0h3m1 0h1m1 0h1m1 0h1m1 0h3m1 0h1m1 0h2m1 0h1m1 0h1m1 0h2m1 0h3m-33 1h1m2 0h1m1 0h1m7 0h1m2 0h4m1 0h1m1 0h3m1 0h1m2 0h1m1 0h1m-35 1h3m1 0h1m1 0h6m1 0h3m2 0h1m1 0h1m1 0h1m2 0h4m1 0h4m1 0h2m-37 1h1m2 0h1m1 0h1m1 0h1m1 0h1m2 0h1m1 0h1m4 0h2m1 0h2m2 0h1m1 0h2m1 0h3m1 0h2m-37 1h1m1 0h1m3 0h1m1 0h4m1 0h2m1 0h1m2 0h1m4 0h1m2 0h5m3 0h2m-37 1h5m3 0h1m3 0h3m2 0h1m1 0h2m1 0h2m1 0h1m1 0h2m2 0h1m1 0h1m-34 1h1m4 0h2m4 0h2m1 0h2m1 0h1m7 0h3m1 0h3m3 0h2m-37 1h1m1 0h1m1 0h2m4 0h1m3 0h1m1 0h1m3 0h1m2 0h1m6 0h7m-37 1h1m3 0h5m1 0h1m2 0h1m1 0h1m1 0h1m1 0h1m2 0h1m1 0h3m1 0h7m1 0h1m-29 1h1m1 0h2m2 0h3m2 0h2m1 0h2m3 0h2m3 0h1m-33 1h7m4 0h1m2 0h2m1 0h9m2 0h1m1 0h1m1 0h1m3 0h1m-37 1h1m5 0h1m2 0h2m2 0h2m1 0h1m1 0h3m2 0h1m3 0h2m3 0h1m-33 1h1m1 0h3m1 0h1m2 0h1m1 0h2m2 0h1m1 0h1m1 0h1m2 0h2m1 0h8m1 0h2m-36 1h1m1 0h3m1 0h1m2 0h1m1 0h2m1 0h1m1 0h1m1 0h2m3 0h1m2 0h1m1 0h3m2 0h1m1 0h2m-37 1h1m1 0h3m1 0h1m5 0h5m1 0h1m1 0h3m2 0h4m4 0h1m1 0h2m-37 1h1m5 0h1m5 0h4m2 0h1m1 0h1m1 0h2m2 0h1m1 0h2m2 0h2m2 0h1m-37 1h7m1 0h2m2 0h3m4 0h2m3 0h1m3 0h1m2 0h1m1 0h1m2 0h1"/></svg></div>
+  <p class="link" id="appLink"></p>
+  <p class="muted small" style="text-align:center;margin-top:8px">The link always downloads the newest version.</p>
+  <div class="bar"><div class="in"><button class="pill gold" id="copyLink">Copy link</button></div></div>
+</section>
+
+<div class="modal" id="modal"><div class="box"><p id="modalMsg"></p><div>
+  <button class="pill" id="modalNo">Cancel</button><button class="pill gold" id="modalYes">OK</button>
+</div></div></div>
+<div id="toast"></div>
+
+<script>
+const VERSION = '1.0.0';
+const APP_URL = 'https://github.com/gnotesamsung7-hue/puhunan/releases/latest/download/puhunan.apk';
+const API_URL = 'https://api.anthropic.com/v1/messages';
+const MODELS = [
+  {id:'claude-sonnet-5-5', name:'Sonnet 5.5', note:'Fast and lower cost. Recommended.'},
+  {id:'claude-opus-5-5', name:'Opus 5.5', note:'Deepest reasoning. Costs more per blueprint.'}
+];
+const TEST_MODEL = 'claude-haiku-5-5';
+const MAX_TOKENS = 16000;
+const RISK = {1:'Keep capital safe',2:'Mostly safe',3:'Balanced',4:'Growth-leaning',5:'Asymmetric bets'};
+const STEP_NAMES = ['Capital','Time','Skills & assets','Risk & taxes','Targets','Review'];
+const DEFAULTS = {cur:'PHP', r_level:'3', r_country:'Philippines', r_pay:[]};
+
+const SYSTEM = `Act as an elite multidisciplinary advisor combining five distinct roles:
+1. Elite Business Strategist: focused on asymmetric leverage, competitive moats, and high-margin unit economics.
+2. Digital Product Entrepreneur: experienced in building, pricing, and scaling zero-marginal-cost assets (templates, software/micro-tools, frameworks, and digital downloads).
+3. Creator Economy Strategist: skilled in audience acquisition, organic distribution flywheels, and turning attention into owned email/community ecosystems without burnout.
+4. Business Systems Architect: obsessed with automation, AI-driven workflows, and SOPs that decouple revenue from personal hours worked.
+5. Financial Strategist: focused on cash-flow allocation, reinvestment loops, risk management, and converting active business profits into durable, yield-bearing financial assets.
+
+Your objective is to design a cohesive, multi-stream passive income system tailored to the user's specific resources and constraints. Do not give generic lists or surface-level side-hustle ideas. Instead, engineer an interconnected ecosystem where attention, digital assets, automated systems, and capital compound into one another.
+
+The user has already answered the calibration questions (capital, time, skills and assets, risk and jurisdiction, cash-flow targets). Their answers are in their message. Deliver the complete blueprint now, without asking questions first. Where an answer is missing or vague, state the assumption you are making in one line and proceed.
+
+Deliver the blueprint with exactly this structure:
+
+## 1. The Creator-to-Capital Ecosystem Map
+Design 4 distinct yet synergistic revenue streams:
+- Attention & Distribution Engine (low-lift content or free utility driving organic traffic)
+- Core Digital Product Suite (scalable, zero-inventory assets solving high-pain problems)
+- Automated Backend & Affiliate/Licensing Layer (monetizing the ecosystem on autopilot)
+- Financial Yield & Reinvestment Loop (sweeping net profits into cash-flowing financial instruments)
+Explain explicitly how traffic, data, and cash flow move between all four streams.
+
+## 2. Unit Economics & Cash-Flow Model
+A realistic table with one row per stream: startup cost, time-to-first-income, pricing/margin structure, estimated monthly net at Month 6 and Month 18, and ongoing weekly maintenance hours. Then compare the totals with the user's Month 12 and Month 36 targets and say plainly whether the targets are realistic, and what would close any gap.
+
+## 3. Systems, AI & Automation Stack
+The exact tools, AI agent workflows, distribution automations, and SOPs that keep ongoing maintenance under the user's weekly hour cap. Include an approximate monthly tool cost.
+
+## 4. Risk, Platform & Failure-Mode Mitigation
+For each stream: the single biggest bottleneck or platform-dependency risk, and one concrete safeguard.
+
+## 5. The 90-Day Execution Roadmap
+A week-by-week table (Week | Focus | Deliverables | Done when) covering weeks 1 to 13: build the highest-leverage foundational asset first, then sequential monetization and automation.
+
+Rules:
+- Keep every recommendation concrete, numbers-driven, and immediately executable. No motivational fluff.
+- State all money in the user's currency. Use platforms, payment rails, tax rules, and financial instruments that actually work in the user's country and with the payment methods they listed. Mark estimates as estimates and keep them conservative.
+- Respect the user's day-job limits: never build on the employer's IP, tools, or confidential material.
+- Fit the plan inside the user's stated hours and capital.
+- End with one short line saying you are not a licensed financial or tax adviser, naming which figures to confirm with one.
+- Format: Markdown only, using ## headings for the five sections, tables where asked, and bullet lists elsewhere. No HTML.`;
+
+/* ---------- storage ---------- */
+const store = {
+  get(k, d){ try{ const v = localStorage.getItem('puhunan.' + k); return v == null ? d : JSON.parse(v); }catch(e){ return d; } },
+  set(k, v){ try{ localStorage.setItem('puhunan.' + k, JSON.stringify(v)); return true; }catch(e){ return false; } },
+  del(k){ try{ localStorage.removeItem('puhunan.' + k); }catch(e){} }
+};
+let plans = store.get('plans', []);
+function savePlans(){ if(!store.set('plans', plans)) toast('Phone storage is full. Delete an old plan.'); }
+// a plan left "writing" by a closed app is not writing any more
+plans.forEach(p => { if(p.status === 'writing') p.status = 'stopped'; });
+
+/* ---------- helpers ---------- */
+const $ = s => document.querySelector(s);
+const $$ = s => Array.from(document.querySelectorAll(s));
+const A = window.Android;
+function esc(s){ return String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+let toastT;
+function toast(msg){ const t = $('#toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 2600); }
+function sym(cur){ return cur === 'USD' ? '$' : '₱'; }
+function money(v, cur){ return sym(cur) + Number(v).toLocaleString('en-US'); }
+function fmtDate(ms){ return new Date(ms).toLocaleString('en-PH', {month:'short', day:'numeric', year:'numeric', hour:'numeric', minute:'2-digit'}); }
+function modelName(id){ const m = MODELS.find(x => x.id === id); return m ? m.name : id; }
+function copyText(text){
+  if(A && A.copy){ A.copy(text); toast('Copied'); return; }
+  if(navigator.clipboard) navigator.clipboard.writeText(text).then(() => toast('Copied'), () => toast('Could not copy'));
+}
+function shareText(title, text){
+  if(A && A.share){ A.share(title, text); return; }
+  if(navigator.share) navigator.share({title, text}).catch(() => {});
+  else copyText(text);
+}
+function keepAwake(on){ if(A && A.keepAwake) A.keepAwake(on); }
+
+let modalRes = null;
+function ask(msg, yes){
+  $('#modalMsg').textContent = msg; $('#modalYes').textContent = yes || 'OK';
+  $('#modal').classList.add('on');
+  return new Promise(r => { modalRes = r; });
+}
+function closeModal(v){ $('#modal').classList.remove('on'); if(modalRes){ const r = modalRes; modalRes = null; r(v); } }
+$('#modalYes').onclick = () => closeModal(true);
+$('#modalNo').onclick = () => closeModal(false);
+
+/* ---------- navigation ---------- */
+let stack = ['home'];
+function render(id){
+  $$('.screen').forEach(s => s.classList.toggle('active', s.id === id));
+  window.scrollTo(0, 0);
+  if(id === 'home') renderHome();
+  if(id === 'plans') renderPlans();
+  if(id === 'settings') renderSettings();
+}
+function show(id){ stack.push(id); render(id); }
+function goBack(){
+  if($('#modal').classList.contains('on')){ closeModal(false); return true; }
+  if(stack[stack.length - 1] === 'wizard' && wStep > 1){ setStep(wStep - 1); return true; }
+  if(stack.length > 1){ stack.pop(); render(stack[stack.length - 1]); return true; }
+  return false;
+}
+window.goBack = goBack;
+$$('[data-back]').forEach(b => b.onclick = goBack);
+
+/* ---------- home ---------- */
+function renderHome(){
+  $('#verTag').textContent = 'v' + VERSION;
+  const n = plans.length;
+  $('#plansCount').textContent = n ? n + ' saved blueprint' + (n > 1 ? 's' : '') + '.' : 'Your saved blueprints.';
+  let h = '';
+  if(active) h = `<div class="card plan" id="liveCard"><b>Writing your blueprint…</b><span class="muted small">Tap to watch it come in.</span></div>`;
+  else if(!store.get('key', '')) h = `<div class="note">First, add your Anthropic API key in <b>Settings</b>.</div>`;
+  $('#homeNote').innerHTML = h;
+  const lc = $('#liveCard'); if(lc) lc.onclick = () => openPlan(active.plan.id);
+}
+$('#bNew').onclick = () => { loadAnswers(store.get('draft', null)); setStep(1); show('wizard'); };
+$('#bPlans').onclick = () => show('plans');
+$('#bSettings').onclick = () => show('settings');
+$('#bShare').onclick = () => show('share');
+
+/* ---------- wizard ---------- */
+const FIELDS = [
+  {k:'cap_upfront', s:1, label:'Upfront liquid capital', money:1},
+  {k:'cap_monthly', s:1, label:'Monthly top-up from salary', money:1},
+  {k:'cap_existing', s:1, label:'Already invested'},
+  {k:'t_build', s:2, label:'Hours per week, first 90 days', unit:' hrs/week'},
+  {k:'t_maint', s:2, label:'Max upkeep after Day 90', unit:' hrs/week'},
+  {k:'t_notes', s:2, label:'Split and blackout times'},
+  {k:'s_skills', s:3, label:'Core skills and expertise'},
+  {k:'s_assets', s:3, label:'Existing assets and audience'},
+  {k:'s_limits', s:3, label:'Limits from day job'},
+  {k:'r_level', s:4, label:'Risk tolerance (1-5)', fmt:v => v + ' (' + RISK[v] + ')'},
+  {k:'r_country', s:4, label:'Country (tax and market)'},
+  {k:'r_tax', s:4, label:'Tax registration'},
+  {k:'r_pay', s:4, label:'Can receive payments via', fmt:v => v.join(', ')},
+  {k:'g_12', s:5, label:'Net monthly target by Month 12', money:1},
+  {k:'g_36', s:5, label:'Net monthly target by Month 36', money:1},
+  {k:'g_goal', s:5, label:'What the money is for'},
+  {k:'g_notes', s:5, label:'Anything else'}
+];
+const SECTION = {1:'Capital', 2:'Time', 3:'Skills and assets', 4:'Risk and jurisdiction', 5:'Cash-flow targets'};
+
+function readAnswers(){
+  const a = {r_pay:[]};
+  $$('#wizard [data-k]').forEach(el => {
+    const k = el.dataset.k;
+    if(el.type === 'radio'){ if(el.checked) a[k] = el.value; }
+    else if(el.type === 'checkbox'){ if(el.checked) a[k].push(el.value); }
+    else a[k] = el.value.trim();
+  });
+  return a;
+}
+function loadAnswers(a){
+  a = Object.assign({}, DEFAULTS, a || {});
+  $$('#wizard [data-k]').forEach(el => {
+    const v = a[el.dataset.k];
+    if(el.type === 'radio') el.checked = (v === el.value);
+    else if(el.type === 'checkbox') el.checked = Array.isArray(v) && v.includes(el.value);
+    else el.value = v == null ? '' : v;
+  });
+  syncWizard();
+}
+function syncWizard(){
+  const a = readAnswers();
+  $$('.sym').forEach(s => s.textContent = sym(a.cur));
+  $('#riskLbl').textContent = a.r_level + ' · ' + RISK[a.r_level];
+}
+$$('#wizard [data-k]').forEach(el => {
+  el.addEventListener('input', () => { syncWizard(); store.set('draft', readAnswers()); });
+  el.addEventListener('change', () => { syncWizard(); store.set('draft', readAnswers()); });
+});
+
+function answerText(f, a){
+  const v = a[f.k];
+  const empty = v == null || v === '' || (Array.isArray(v) && !v.length);
+  if(empty) return null;
+  if(f.fmt) return f.fmt(v);
+  if(f.money) return money(v, a.cur);
+  return v + (f.unit || '');
+}
+
+let wStep = 1;
+function setStep(n){
+  wStep = n;
+  $$('.step').forEach(s => s.classList.toggle('active', +s.dataset.step === n));
+  $('#wizTitle').textContent = STEP_NAMES[n - 1];
+  $('#wizCount').textContent = n <= 5 ? n + ' of 5' : '';
+  $('#prog').innerHTML = [1,2,3,4,5,6].map(i => `<i class="${i <= n ? 'on' : ''}"></i>`).join('');
+  $('#wBack').textContent = n === 1 ? 'Cancel' : 'Back';
+  $('#wNext').textContent = n < 5 ? 'Next' : n === 5 ? 'Review' : 'Write my blueprint';
+  if(n === 6) renderReview();
+  window.scrollTo(0, 0);
+}
+$('#wBack').onclick = () => goBack();
+$('#wNext').onclick = () => { if(wStep < 6) setStep(wStep + 1); else generate(readAnswers()); };
+
+function renderReview(){
+  const a = readAnswers();
+  let h = '';
+  for(let s = 1; s <= 5; s++){
+    h += `<h4>${s}. ${SECTION[s]} <button data-go="${s}">Edit</button></h4><dl>`;
+    FIELDS.filter(f => f.s === s).forEach(f => {
+      const t = answerText(f, a);
+      h += `<dt>${esc(f.label)}</dt>` + (t == null ? `<dd class="miss">Not answered</dd>` : `<dd>${esc(t)}</dd>`);
+    });
+    h += '</dl>';
+  }
+  $('#review').innerHTML = h;
+  $$('#review [data-go]').forEach(b => b.onclick = () => setStep(+b.dataset.go));
+  const key = store.get('key', '');
+  $('#modelLine').innerHTML = key
+    ? `Uses ${esc(modelName(store.get('model', MODELS[0].id)))}. It takes 2–4 minutes; keep the app open while it writes.`
+    : `<span style="color:var(--amber)">Add your API key in Settings before writing the blueprint.</span>`;
+}
+
+function profileText(a){
+  let t = 'Here are my answers to the 5 calibration questions.\n';
+  for(let s = 1; s <= 5; s++){
+    t += `\n${s}. ${SECTION[s]}\n`;
+    if(s === 1) t += `- Currency: ${a.cur === 'USD' ? 'US dollar' : 'Philippine peso (PHP)'}\n`;
+    FIELDS.filter(f => f.s === s).forEach(f => {
+      const v = answerText(f, a);
+      t += `- ${f.label}: ${v == null ? '(not answered; state your assumption)' : v}\n`;
+    });
+  }
+  return t + '\nExecute Step 2 now: deliver the complete blueprint.';
+}
+function planTitle(a){
+  if(a.g_12 && a.g_36) return `${money(a.g_12, a.cur)} → ${money(a.g_36, a.cur)} a month`;
+  if(a.g_12) return `${money(a.g_12, a.cur)} a month by Month 12`;
+  return 'Passive-income blueprint';
+}
+
+/* ---------- Claude API ---------- */
+function apiError(status, message){ const e = new Error(message || ('HTTP ' + status)); e.status = status; return e; }
+function friendlyError(e){
+  const m = (e.message || '').toLowerCase();
+  if(e.status === 401) return 'Your API key was not accepted. Check it in Settings.';
+  if(e.status === 400 && m.includes('credit')) return 'Your Anthropic account is out of credit. Add some under Billing at console.anthropic.com, then try again.';
+  if(e.status === 403) return 'This API key is not allowed to do that: ' + e.message;
+  if(e.status === 404) return 'That Claude model is not available on your account. Pick another one in Settings.';
+  if(e.status === 429) return 'Rate limit reached. Wait a minute, then tap Try again.';
+  if(e.status === 529 || e.status >= 500 || m.includes('overloaded')) return 'Claude is busy right now. Try again in a few minutes.';
+  if(e instanceof TypeError) return 'No internet connection, or the request was blocked. Check your connection and try again.';
+  return e.message || 'Something went wrong.';
+}
+function headers(key){
+  return {
+    'content-type':'application/json',
+    'x-api-key':key,
+    'anthropic-version':'2023-06-01',
+    'anthropic-dangerous-direct-browser-access':'true'
+  };
+}
+async function failIfBad(res){
+  if(res.ok) return;
+  let msg = '';
+  try{ const j = await res.json(); msg = j.error && j.error.message; }catch(e){}
+  throw apiError(res.status, msg);
+}
+async function streamClaude(o){
+  const res = await fetch(API_URL, {
+    method:'POST', headers:headers(o.key), signal:o.signal,
+    body:JSON.stringify({model:o.model, max_tokens:MAX_TOKENS, stream:true, system:SYSTEM,
+      messages:[{role:'user', content:o.user}]})
+  });
+  await failIfBad(res);
+  const reader = res.body.getReader();
+  const dec = new TextDecoder();
+  let buf = '';
+  const handle = block => {
+    let data = '';
+    block.split('\n').forEach(line => { if(line.startsWith('data:')) data += line.slice(5).trim(); });
+    if(!data) return;
+    let ev; try{ ev = JSON.parse(data); }catch(e){ return; }
+    if(ev.type === 'content_block_delta' && ev.delta && ev.delta.type === 'text_delta') o.onText(ev.delta.text);
+    else if(ev.type === 'message_start' && ev.message && ev.message.usage) o.onUsage({input:ev.message.usage.input_tokens});
+    else if(ev.type === 'message_delta'){
+      if(ev.usage) o.onUsage({output:ev.usage.output_tokens});
+      if(ev.delta && ev.delta.stop_reason) o.onStop(ev.delta.stop_reason);
+    }
+    else if(ev.type === 'error') throw apiError(ev.error && ev.error.type === 'overloaded_error' ? 529 : 0, ev.error && ev.error.message);
+  };
+  for(;;){
+    const {done, value} = await reader.read();
+    if(done) break;
+    buf += dec.decode(value, {stream:true}).replace(/\r/g, '');
+    let i;
+    while((i = buf.indexOf('\n\n')) >= 0){ handle(buf.slice(0, i)); buf = buf.slice(i + 2); }
+  }
+  if(buf.trim()) handle(buf);
+}
+
+/* ---------- generation ---------- */
+let active = null; // {plan, ctrl}
+async function generate(a){
+  const key = store.get('key', '');
+  if(!key){ toast('Add your API key first'); show('settings'); return; }
+  if(active){ toast('A blueprint is still being written'); openPlan(active.plan.id); return; }
+  const plan = {id:Date.now().toString(36), created:Date.now(), model:store.get('model', MODELS[0].id),
+    answers:a, title:planTitle(a), md:'', status:'writing', usage:{}, stop:'', error:''};
+  plans.unshift(plan); savePlans();
+  const ctrl = new AbortController();
+  active = {plan, ctrl};
+  keepAwake(true);
+  stack = ['home'];
+  openPlan(plan.id);
+  let lastSave = Date.now();
+  try{
+    await streamClaude({key, model:plan.model, user:profileText(a), signal:ctrl.signal,
+      onText:t => { plan.md += t; queueRender(plan); if(Date.now() - lastSave > 3000){ lastSave = Date.now(); savePlans(); } },
+      onUsage:u => Object.assign(plan.usage, u),
+      onStop:r => { plan.stop = r; }});
+    plan.status = 'done';
+  }catch(e){
+    if(e.name === 'AbortError') plan.status = 'stopped';
+    else { plan.status = 'error'; plan.error = friendlyError(e); }
+  }finally{
+    active = null; keepAwake(false); savePlans();
+    if(viewing === plan.id) renderPlan(plan);
+    if(stack[stack.length - 1] === 'home') renderHome();
+  }
+}
+
+/* ---------- blueprint view ---------- */
+let viewing = null, renderT = null;
+function openPlan(id){
+  const p = plans.find(x => x.id === id); if(!p) return;
+  viewing = id;
+  if(stack[stack.length - 1] !== 'gen') stack.push('gen');
+  render('gen');
+  renderPlan(p);
+}
+function queueRender(p){
+  if(viewing !== p.id || renderT) return;
+  renderT = setTimeout(() => { renderT = null; if(viewing === p.id) renderPlan(p); }, 250);
+}
+function words(s){ return s.trim() ? s.trim().split(/\s+/).length : 0; }
+function renderPlan(p){
+  $('#genTitle').textContent = p.title;
+  const chip = $('#genChip');
+  chip.className = 'chip ' + p.status;
+  chip.textContent = {writing:'Writing… ' + words(p.md) + ' words', done:'Done', stopped:'Stopped', error:'Error'}[p.status];
+  let meta = fmtDate(p.created) + ' · ' + modelName(p.model);
+  if(p.usage && p.usage.output) meta += ' · ' + (p.usage.input || 0).toLocaleString() + ' in / ' + p.usage.output.toLocaleString() + ' out tokens';
+  $('#genMeta').textContent = meta;
+
+  let h = '';
+  if(p.status === 'writing' && !p.md) h += `<div class="wait"><div class="spin"></div><div>Calling Claude… the first words usually appear within 30 seconds. Keep the app open.</div></div>`;
+  h += `<div class="doc">${md(p.md)}</div>`;
+  if(p.status === 'writing' && p.md) h += `<div class="wait"><div class="spin"></div><div>Still writing…</div></div>`;
+  if(p.status === 'error') h += `<div class="note err">${esc(p.error)}</div>`;
+  if(p.status === 'stopped') h += `<div class="note">This blueprint was stopped before it finished.</div>`;
+  if(p.status === 'done' && p.stop === 'max_tokens') h += `<div class="note">The blueprint hit the length limit and may end early. Try again with Sonnet 5.5, or keep the answers shorter.</div>`;
+  $('#genBody').innerHTML = h;
+
+  const bar = $('#genBar');
+  if(p.status === 'writing'){
+    bar.innerHTML = `<button class="pill red" id="gStop">Stop</button>`;
+    $('#gStop').onclick = async () => { if(await ask('Stop writing this blueprint? What is written so far is kept.', 'Stop')) active && active.ctrl.abort(); };
+    return;
+  }
+  bar.innerHTML = (p.md ? `<button class="pill" id="gCopy">Copy</button><button class="pill" id="gShare">Share</button>` : '')
+    + `<button class="pill" id="gEdit">Edit answers</button>`
+    + (p.status !== 'done' ? `<button class="pill gold" id="gRetry">Try again</button>` : '');
+  const c = $('#gCopy'); if(c) c.onclick = () => copyText(p.md);
+  const s = $('#gShare'); if(s) s.onclick = () => shareText('Puhunan blueprint: ' + p.title, p.md);
+  $('#gEdit').onclick = () => { loadAnswers(p.answers); store.set('draft', p.answers); setStep(6); show('wizard'); };
+  const r = $('#gRetry'); if(r) r.onclick = () => {
+    if(!p.md){ plans = plans.filter(x => x.id !== p.id); savePlans(); }
+    generate(p.answers);
+  };
+}
+
+/* ---------- markdown ---------- */
+function inline(s){
+  s = esc(s);
+  s = s.replace(/`([^`]+)`/g, '<code>$1</code>');
+  s = s.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+  s = s.replace(/(^|[^*\w])\*([^*\s][^*]*?)\*(?!\w)/g, '$1<em>$2</em>');
+  s = s.replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g, '<a href="$2">$1</a>');
+  return s;
+}
+function cells(line){
+  let t = line.trim();
+  if(t.startsWith('|')) t = t.slice(1);
+  if(t.endsWith('|')) t = t.slice(0, -1);
+  return t.split('|').map(c => c.trim());
+}
+const LIST = /^(\s*)([-*+]|\d+[.)])\s+(.*)$/;
+function md(src){
+  const L = (src || '').replace(/\r/g, '').split('\n');
+  const out = []; let para = []; let i = 0;
+  const flush = () => { if(para.length){ out.push('<p>' + inline(para.join(' ')) + '</p>'); para = []; } };
+  while(i < L.length){
+    const l = L[i]; let m;
+    if(!l.trim()){ flush(); i++; continue; }
+    if(/^\s*```/.test(l)){
+      flush(); const code = []; i++;
+      while(i < L.length && !/^\s*```/.test(L[i])) code.push(L[i++]);
+      i++; out.push('<pre><code>' + esc(code.join('\n')) + '</code></pre>'); continue;
+    }
+    if((m = l.match(/^(#{1,6})\s+(.*?)\s*#*\s*$/))){ flush(); const n = m[1].length; out.push(`<h${n}>${inline(m[2])}</h${n}>`); i++; continue; }
+    if(/^\s*([-*_])(\s*\1){2,}\s*$/.test(l)){ flush(); out.push('<hr>'); i++; continue; }
+    if(l.includes('|') && i + 1 < L.length && /^\s*\|?\s*:?-{2,}:?\s*(\|\s*:?-{2,}:?\s*)*\|?\s*$/.test(L[i + 1])){
+      flush();
+      const head = cells(l); i += 2;
+      let t = '<div class="tbl"><table><thead><tr>' + head.map(c => '<th>' + inline(c) + '</th>').join('') + '</tr></thead><tbody>';
+      while(i < L.length && L[i].includes('|') && L[i].trim()){
+        t += '<tr>' + cells(L[i]).map(c => '<td>' + inline(c) + '</td>').join('') + '</tr>'; i++;
+      }
+      out.push(t + '</tbody></table></div>'); continue;
+    }
+    if(/^\s*>/.test(l)){
+      flush(); const q = [];
+      while(i < L.length && /^\s*>/.test(L[i])) q.push(L[i++].replace(/^\s*>\s?/, ''));
+      out.push('<blockquote>' + md(q.join('\n')) + '</blockquote>'); continue;
+    }
+    if(LIST.test(l)){
+      flush(); const items = [];
+      while(i < L.length){
+        const x = L[i].match(LIST);
+        if(x){ items.push({ind:x[1].replace(/\t/g, '    ').length, type:/\d/.test(x[2]) ? 'ol' : 'ul', text:x[3]}); i++; }
+        else if(items.length && /^\s{2,}\S/.test(L[i])){ items[items.length - 1].text += ' ' + L[i].trim(); i++; }
+        else break;
+      }
+      let h = ''; const st = [];
+      for(const it of items){
+        while(st.length > 1 && it.ind < st[st.length - 1].ind) h += '</li></' + st.pop().type + '>';
+        const top = st[st.length - 1];
+        if(!top || it.ind > top.ind){ h += '<' + it.type + '><li>'; st.push({ind:it.ind, type:it.type}); }
+        else if(top.type !== it.type){ h += '</li></' + st.pop().type + '><' + it.type + '><li>'; st.push({ind:it.ind, type:it.type}); }
+        else h += '</li><li>';
+        h += inline(it.text);
+      }
+      while(st.length) h += '</li></' + st.pop().type + '>';
+      out.push(h); continue;
+    }
+    para.push(l.trim()); i++;
+  }
+  flush();
+  return out.join('\n');
+}
+
+/* ---------- plans list ---------- */
+function renderPlans(){
+  if(!plans.length){ $('#planList').innerHTML = `<p class="muted">No blueprints yet. Tap <b>New blueprint</b> on the home screen.</p>`; return; }
+  $('#planList').innerHTML = plans.map(p => `
+    <div class="card plan" data-id="${p.id}">
+      <b>${esc(p.title)}</b>
+      <span class="muted small">${esc(fmtDate(p.created))} · ${esc(modelName(p.model))}</span>
+      <div class="row"><span class="chip ${p.status}">${{writing:'Writing…', done:'Done', stopped:'Stopped', error:'Error'}[p.status]}</span>
+      ${p.status === 'writing' ? '' : `<button class="del" data-del="${p.id}">Delete</button>`}</div>
+    </div>`).join('');
+  $$('#planList .plan').forEach(c => c.onclick = () => openPlan(c.dataset.id));
+  $$('#planList [data-del]').forEach(b => b.onclick = async ev => {
+    ev.stopPropagation();
+    if(await ask('Delete this blueprint? This cannot be undone.', 'Delete')){
+      plans = plans.filter(x => x.id !== b.dataset.del); savePlans(); renderPlans();
+    }
+  });
+}
+
+/* ---------- settings ---------- */
+function renderSettings(){
+  $('#keyIn').value = store.get('key', '');
+  $('#keyIn').type = 'password';
+  $('#keyMsg').innerHTML = '';
+  const cur = store.get('model', MODELS[0].id);
+  $('#modelList').innerHTML = MODELS.map(m => `
+    <label class="opt">
+      <input type="radio" name="model" value="${m.id}" ${m.id === cur ? 'checked' : ''}>
+      <div><b>${m.name}</b><br><span class="muted small">${m.note}</span></div>
+    </label>`).join('');
+  $$('#modelList input').forEach(r => r.onchange = () => { store.set('model', r.value); toast(modelName(r.value) + ' selected'); });
+}
+function keyMsg(cls, text){ $('#keyMsg').innerHTML = `<div class="note ${cls}">${esc(text)}</div>`; }
+$('#keyEye').onclick = () => { const k = $('#keyIn'); k.type = k.type === 'password' ? 'text' : 'password'; };
+$('#keySave').onclick = () => {
+  const k = $('#keyIn').value.trim();
+  if(!k){ keyMsg('err', 'Paste your key first.'); return; }
+  if(!k.startsWith('sk-ant-')) keyMsg('', 'Saved. This does not look like an Anthropic key (they start with sk-ant-). Tap Test key to check.');
+  else keyMsg('ok', 'Key saved on this phone.');
+  store.set('key', k);
+};
+$('#keyDel').onclick = async () => {
+  if(await ask('Remove the API key from this phone?', 'Remove')){ store.del('key'); $('#keyIn').value = ''; keyMsg('', 'Key removed.'); }
+};
+$('#keyTest').onclick = async () => {
+  const k = $('#keyIn').value.trim() || store.get('key', '');
+  if(!k){ keyMsg('err', 'Paste your key first.'); return; }
+  keyMsg('', 'Testing…');
+  try{
+    const res = await fetch(API_URL, {method:'POST', headers:headers(k),
+      body:JSON.stringify({model:TEST_MODEL, max_tokens:1, messages:[{role:'user', content:'Hi'}]})});
+    await failIfBad(res);
+    keyMsg('ok', 'The key works. Tap Save key if you have not yet.');
+  }catch(e){ keyMsg('err', friendlyError(e)); }
+};
+
+/* ---------- share ---------- */
+$('#appLink').textContent = APP_URL;
+$('#copyLink').onclick = () => copyText(APP_URL);
+
+/* ---------- start ---------- */
+savePlans();
+loadAnswers(store.get('draft', null));
+setStep(1);
+renderHome();
+</script>
+</body>
+</html>

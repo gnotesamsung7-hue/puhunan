@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Gold coin with rising bars and an up-arrow, inside the 66dp safe zone -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <path android:fillColor="#E6B450"
+        android:pathData="M54,22a32,32 0 1,0 0.01,0z" />
+    <path android:fillColor="#0D231C" android:pathData="M39,58h7v12h-7z" />
+    <path android:fillColor="#0D231C" android:pathData="M50.5,51h7v19h-7z" />
+    <path android:fillColor="#0D231C" android:pathData="M62,42h7v28h-7z" />
+    <path android:strokeColor="#0D231C" android:strokeWidth="3.2"
+        android:strokeLineCap="round" android:strokeLineJoin="round"
+        android:fillColor="#00000000"
+        android:pathData="M37,52L50,42L57,46L69,35M62,35L69,35L69,42" />
+</vector>
